@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rubik Lengkap</title>
+
+<style>
+body{
+    margin:0;
+    background:#111;
+    color:white;
+    font-family:Arial;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    height:100vh;
+    overflow:hidden;
+}
+
+h1{
+    margin-bottom:10px;
+}
+
+.scene{
+    width:320px;
+    height:320px;
+    perspective:1000px;
+}
+
+.cube{
+    width:180px;
+    height:180px;
+    position:relative;
+    transform-style:preserve-3d;
+    transform:rotateX(-25deg) rotateY(35deg);
+    margin:auto;
+    transition:transform .1s;
+}
+
+.face{
+    position:absolute;
+    width:180px;
+    height:180px;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    grid-template-rows:repeat(3,1fr);
+    gap:3px;
+    background:black;
+    padding:3px;
+    box-sizing:border-box;
+}
+
+.cell{
+    border-radius:4px;
+    border:1px solid #222;
+}
+
+.front{ transform:translateZ(90px); }
+.back{ transform:rotateY(180deg) translateZ(90px); }
+.right{ transform:rotateY(90deg) translateZ(90px); }
+.left{ transform:rotateY(-90deg) translateZ(90px); }
+.top{ transform:rotateX(90deg) translateZ(90px); }
+.bottom{ transform:rotateX(-90deg) translateZ(90px); }
+
+.controls{
+    margin-top:20px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    justify-content:center;
+    width:90%;
+}
+
+button{
+    padding:10px 14px;
+    border:none;
+    border-radius:10px;
+    background:#00aaff;
+    color:white;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.info{
+    margin-top:10px;
+    text-align:center;
+    font-size:14px;
+}
+</style>
+</head>
+<body>
+
+<h1>🎲 Rubik 3D Lengkap</h1>
+
+<div class="scene">
+<div class="cube" id="cube">
+
+    <div class="face front"></div>
+    <div class="face back"></div>
+    <div class="face right"></div>
+    <div class="face left"></div>
+    <div class="face top"></div>
+    <div class="face bottom"></div>
+
+</div>
+</div>
+
+<div class="controls">
+
+<button onclick="move('front')">Front ↻</button>
+<button onclick="move('back')">Back ↻</button>
+<button onclick="move('right')">Right ↻</button>
+<button onclick="move('left')">Left ↻</button>
+<button onclick="move('top')">Top ↻</button>
+<button onclick="move('bottom')">Bottom ↻</button>
+
+<button onclick="shuffleCube()">Acak</button>
+
+</div>
+
+<div class="info">
+Semua sisi rubik bisa diputar.<br>
+Drag mouse untuk memutar tampilan 3D.
+</div>
+
+<script>
+
+const cubeData = {
+
+    front:Array(9).fill("red"),
+    back:Array(9).fill("orange"),
+    right:Array(9).fill("green"),
+    left:Array(9).fill("blue"),
+    top:Array(9).fill("white"),
+    bottom:Array(9).fill("yellow")
+
+};
+
+function drawCube(){
+
+    Object.keys(cubeData).forEach(face=>{
+
+        const faceDiv = document.querySelector("." + face);
+
+        faceDiv.innerHTML = "";
+
+        cubeData[face].forEach(color=>{
+
+            const cell = document.createElement("div");
+            cell.className = "cell";
+            cell.style.background = color;
+
+            faceDiv.appendChild(cell);
+
+        });
+
+    });
+
+}
+
+function rotateFace(face){
+
+    const o = [...cubeData[face]];
+
+    cubeData[face][0]=o[6];
+    cubeData[face][1]=o[3];
+    cubeData[face][2]=o[0];
+
+    cubeData[face][3]=o[7];
+    cubeData[face][4]=o[4];
+    cubeData[face][5]=o[1];
+
+    cubeData[face][6]=o[8];
+    cubeData[face][7]=o[5];
+    cubeData[face][8]=o[2];
+
+}
+
+function move(face){
+
+    rotateFace(face);
+
+    const F = cubeData.front;
+    const B = cubeData.back;
+    const R = cubeData.right;
+    const L = cubeData.left;
+    const T = cubeData.top;
+    const D = cubeData.bottom;
+
+    if(face==="front"){
+
+        const t=[T[6],T[7],T[8]];
+
+        [T[6],T[7],T[8]]=[L[8],L[5],L[2]];
+        [L[2],L[5],L[8]]=[D[0],D[1],D[2]];
+        [D[0],D[1],D[2]]=[R[6],R[3],R[0]];
+        [R[0],R[3],R[6]]=t;
+
+    }
+
+    if(face==="back"){
+
+        const t=[T[0],T[1],T[2]];
+
+        [T[0],T[1],T[2]]=[R[2],R[5],R[8]];
+        [R[2],R[5],R[8]]=[D[8],D[7],D[6]];
+        [D[6],D[7],D[8]]=[L[0],L[3],L[6]];
+        [L[0],L[3],L[6]]=t;
+
+    }
+
+    if(face==="right"){
+
+        const t=[T[2],T[5],T[8]];
+
+        [T[2],T[5],T[8]]=[F[2],F[5],F[8]];
+        [F[2],F[5],F[8]]=[D[2],D[5],D[8]];
+        [D[2],D[5],D[8]]=[B[6],B[3],B[0]];
+        [B[0],B[3],B[6]]=t;
+
+    }
+
+    if(face==="left"){
+
+        const t=[T[0],T[3],T[6]];
+
+        [T[0],T[3],T[6]]=[B[8],B[5],B[2]];
+        [B[2],B[5],B[8]]=[D[0],D[3],D[6]];
+        [D[0],D[3],D[6]]=[F[0],F[3],F[6]];
+        [F[0],F[3],F[6]]=t;
+
+    }
+
+    if(face==="top"){
+
+        const t=[F[0],F[1],F[2]];
+
+        [F[0],F[1],F[2]]=[L[0],L[1],L[2]];
+        [L[0],L[1],L[2]]=[B[0],B[1],B[2]];
+        [B[0],B[1],B[2]]=[R[0],R[1],R[2]];
+        [R[0],R[1],R[2]]=t;
+
+    }
+
+    if(face==="bottom"){
+
+        const t=[F[6],F[7],F[8]];
+
+        [F[6],F[7],F[8]]=[R[6],R[7],R[8]];
+        [R[6],R[7],R[8]]=[B[6],B[7],B[8]];
+        [B[6],B[7],B[8]]=[L[6],L[7],L[8]];
+        [L[6],L[7],L[8]]=t;
+
+    }
+
+    drawCube();
+
+}
+
+function shuffleCube(){
+
+    const moves=[
+        "front","back",
+        "right","left",
+        "top","bottom"
+    ];
+
+    for(let i=0;i<30;i++){
+
+        const random =
+        moves[Math.floor(Math.random()*moves.length)];
+
+        move(random);
+
+    }
+
+}
+
+drawCube();
+
+const cube=document.getElementById("cube");
+
+let rotateX=-25;
+let rotateY=35;
+
+let dragging=false;
+let startX,startY;
+
+document.addEventListener("mousedown",(e)=>{
+
+    dragging=true;
+
+    startX=e.clientX;
+    startY=e.clientY;
+
+});
+
+document.addEventListener("mouseup",()=>{
+
+    dragging=false;
+
+});
+
+document.addEventListener("mousemove",(e)=>{
+
+    if(!dragging) return;
+
+    const dx=e.clientX-startX;
+    const dy=e.clientY-startY;
+
+    rotateY += dx*0.5;
+    rotateX -= dy*0.5;
+
+    cube.style.transform=
+    `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+
+    startX=e.clientX;
+    startY=e.clientY;
+
+});
+</script>
+
+</body>
+</html>
